@@ -17,7 +17,6 @@
 class FFuListViewItem;
 class FFuPopUpMenu;
 class FFuaCmdItem;
-
 using FFuListViewItems = std::vector<FFuListViewItem*>; //!< Convenience alias
 
 
@@ -47,7 +46,6 @@ class FFuListView : virtual public FFuComponentBase
 {
 public:
   FFuListView();
-  virtual ~FFuListView() {}
 
   // This CB is invoked for any selection changes in the lv.
   void setPermSelectionChangedCB(const FFaDynCB0& aDynCB)
@@ -122,13 +120,15 @@ public:
   virtual FFuListViewItem* getCurrentListItem() const = 0;
   virtual FFuListViewItem* getFirstChildItem() const = 0;
   FFuListViewItem* getListItemBefore(FFuListViewItem* itemsParent, int itemsListPosition) const;
-  FFuListViewItems getListChildren(FFuListViewItem* parent); //ordered in lv order
+  FFuListViewItems getListChildren(FFuListViewItem* parent) const; //ordered in lv order
   //all levels below parent, if parent = 0 all lv
   FFuListViewItems getAllListChildren(FFuListViewItem* parent) const; //ordered in lv order
 
   FFuListViewItem* getListItem(int itemId) const;
 
+private:
   FFuListViewItems arePresent(const FFuListViewItems& in) const;
+public:
 
   // LIST MANIPULATION
  
@@ -144,7 +144,6 @@ public:
   FFuPopUpMenu* getPopUpMenu() const { return this->popUpMenu; }
 
 protected:
-  //slots
   void onPermSelectionChanged();
   void onTmpSelectionChanged(FFuListViewItem* listItem);
   void onMenuItemSelected(const FFuListViewItems& items, FFuaCmdItem* mItem);
@@ -169,12 +168,13 @@ protected:
 
   void executePopUp(FFuListViewItem* listItem);
 
-protected:
-  // Component "shadow" members
-  FFuPopUpMenu*    popUpMenu;
+private:
   FFuListViewItem* tmpSelected;
   FFuListViewItems permSelectedDuringTmpSelection;
 
+protected:
+  // Component "shadow" members
+  FFuPopUpMenu*                  popUpMenu;
   std::map<int,FFuListViewItem*> lviMap;
 
   // Internal call-back objects :

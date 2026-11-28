@@ -22,7 +22,7 @@ FFuListView::FFuListView()
 void FFuListView::permTotSelectListItems(const FFuListViewItems& totalSel, bool notify)
 {
   this->clearListSelection(notify);
-  
+
   if (this->isSglSelectionMode() && totalSel.size() > 1)
   {
     // This may happen happen if multiple items are selected in a list view
@@ -56,13 +56,13 @@ FFuListViewItem* FFuListView::getListItemBefore(FFuListViewItem* itemsParent,
                                                 int itemsListPosition) const
 {
   if (itemsListPosition < 1) return NULL;
-    
+
   FFuListViewItem* item;
   FFuListViewItem* last = NULL;
 
   if (itemsParent)
     item = itemsParent->getFirstChildItem();
-  else 
+  else
     item = this->getFirstChildItem();
 
   for (int pos = 0; item; pos++)
@@ -77,21 +77,21 @@ FFuListViewItem* FFuListView::getListItemBefore(FFuListViewItem* itemsParent,
 }
 //----------------------------------------------------------------------------
 
-FFuListViewItems FFuListView::getListChildren(FFuListViewItem* parent)
+FFuListViewItems FFuListView::getListChildren(FFuListViewItem* parent) const
 {
   FFuListViewItems items;
   FFuListViewItem* item;
 
   if (parent)
     item = parent->getFirstChildItem();
-  else 
+  else
     item = this->getFirstChildItem();
 
   while (item) {
     items.push_back(item);
     item = item->getNextSiblingItem();
   }
-  
+
   return items;
 }
 //----------------------------------------------------------------------------
@@ -106,11 +106,11 @@ FFuListViewItems FFuListView::getAllListChildren(FFuListViewItem* parent) const
   else // traversing the tree
     for (FFuListViewItem* item = parent->getFirstChildItem(); item;) {
       items.push_back(item);
-      if (item->getFirstChildItem())
-	item = item->getFirstChildItem();
-      else if (item->getNextSiblingItem())
-	item = item->getNextSiblingItem();
-      else { 
+      if (FFuListViewItem* firstChild = item->getFirstChildItem(); firstChild)
+        item = firstChild;
+      else if (FFuListViewItem* nextSib = item->getNextSiblingItem(); nextSib)
+        item = nextSib;
+      else {
 	while ((item=item->getParentItem()) &&
 	       item != parent &&
 	       !item->getNextSiblingItem());
@@ -168,7 +168,7 @@ void FFuListView::deleteListItem(FFuListViewItem* item)
 //----------------------------------------------------------------------------
 
 void FFuListView::onPermSelectionChanged()
-{ 
+{
   this->permSelectionChangedEvent();
   this->permSelectionChangedCB.invoke();
 }
@@ -205,29 +205,25 @@ void FFuListView::onListItemToggled(FFuListViewItem* listItem,int toggle)
 
 void FFuListView::executePopUp(FFuListViewItem* rMBItem)
 {
-  FFuaCmdItem* id = NULL;
-  FFuListViewItems realSelected = this->getSelectedListItems();
-  if (rMBItem) {
-    if (rMBItem->isItemSelected()) {
-      this->rightMousePressed(rMBItem);
-      if (!this->popUpMenu->isMenuEmpty())
-	id = this->popUpMenu->executeAtCursorPos();
-      if (id && !this->menuItemSelectedCB.empty())
-	this->onMenuItemSelected(this->arePresent(realSelected),id);
-    }
-    else
-      this->tmpSelectListItem(rMBItem,false);
-  }
-  else { // nonitem pick gives an empty permsel change from this lv
+  FFuListViewItems realSelected;
+  if (!rMBItem) {
+    // nonitem pick gives an empty permsel change from this listviev
     this->clearListSelection(false);
     this->onPermSelectionChanged();
-    // Build menu
-    this->rightMousePressed(rMBItem);
-    if (!this->popUpMenu->isMenuEmpty())
-      id = this->popUpMenu->executeAtCursorPos();
-    if (id && !this->menuItemSelectedCB.empty())
-      this->onMenuItemSelected({},id);
   }
+  else if (!rMBItem->isItemSelected()) {
+    this->tmpSelectListItem(rMBItem,false);
+    return;
+  }
+  else
+    realSelected = this->getSelectedListItems();
+
+  // Build menu
+  this->rightMousePressed(rMBItem);
+  if (!popUpMenu->isMenuEmpty())
+    if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos();
+        id && !menuItemSelectedCB.empty())
+      this->onMenuItemSelected(this->arePresent(realSelected),id);
 }
 //----------------------------------------------------------------------------
 
@@ -265,13 +261,3 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
     this->onMenuItemSelected(this->arePresent({item}),id);
 }
 //----------------------------------------------------------------------------
-
-//NOTES
-
-//qtbug right buttom pressed: qt gives a selection if right m buttom is pressed 
-//at the same time as the cursor is moved
-
-//QListViewItem:setOpen is reimpl in order to notify expansions since qt 
-//doesnt have a signal for such an event. But one should be careful about what
-//one do on that event since qt might not be prepared to handle everything in
-//the state it is under during setOpen. 
