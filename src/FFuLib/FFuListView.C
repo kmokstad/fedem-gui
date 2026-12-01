@@ -9,6 +9,10 @@
 #include "FFuLib/FFuListViewItem.H"
 #include "FFuLib/FFuPopUpMenu.H"
 #include "FFuLib/FFuAuxClasses/FFuaIdentifiers.H"
+#include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
+#include <iostream>
+
+bool FFuListView::skipSelectionUpdate = false;
 
 //----------------------------------------------------------------------------
 
@@ -30,8 +34,12 @@ void FFuListView::permTotSelectListItems(const FFuListViewItems& totalSel,
       this->permSelectedDuringTmpSelection = totalSel;
 
     for (FFuListViewItem* item : totalSel)
+    {
+      std::cout <<"FFuListView::permTotSelectListItems(): "<< item->getItemText(0) << std::endl;
       this->permSelectListItem(item,true,notify);
+    }
   }
+  this->getSelectedListItems();
 }
 //----------------------------------------------------------------------------
 
@@ -147,6 +155,11 @@ void FFuListView::onTmpSelectionChanged(FFuListViewItem* listItem)
 void FFuListView::onMenuItemSelected(const FFuListViewItems& listItems,
 				     FFuaCmdItem* menuItem)
 {
+  std::cout <<"FFuListView::onMenuItemSelected():";
+  for (FFuListViewItem* item : listItems)
+    std::cout <<" "<< item->getItemText(0);
+  std::cout << std::endl;
+
   this->menuItemSelectedEvent(listItems,menuItem);
   this->menuItemSelectedCB.invoke(listItems,menuItem);
 }
@@ -179,7 +192,13 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
     return;
   }
   else
+  {
     realSelected = this->getSelectedListItems();
+    std::cout <<"FFuListView::executePopUp("<< rMBItem->getItemText(0) <<"):";
+    for (FFuListViewItem* item : realSelected)
+      std::cout <<" "<< item->getItemText(0);
+    std::cout << std::endl;
+  }
 
   // Build menu
   this->rightMousePressed(rMBItem);
@@ -187,7 +206,12 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
     return;
 
   this->clearListSelection(false);
+  skipSelectionUpdate = true;
   FFuaCmdItem* id = popUpMenu->executeAtCursorPos();
+  if (id)
+    std::cout <<"FFuListView::executePopUp(): "<< id->getText() << std::endl;
+
+  skipSelectionUpdate = false;
   if (id && !menuItemSelectedCB.empty())
     this->onMenuItemSelected(realSelected,id);
 }

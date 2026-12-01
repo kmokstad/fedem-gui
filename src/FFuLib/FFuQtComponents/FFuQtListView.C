@@ -12,6 +12,8 @@
 #include "FFuLib/FFuQtComponents/FFuQtListViewItem.H"
 #include "FFuLib/FFuQtComponents/FFuQtPopUpMenu.H"
 #include "FFuLib/FFuQtComponents/FFuQtListView.H"
+#include <iostream>
+
 
 //----------------------------------------------------------------------------
 
@@ -157,7 +159,9 @@ void FFuQtListView::permSelectListItem(FFuListViewItem* item,
   if (!notify)
     this->blockLibSignals(true);
   qitem->setSelected(select);
-
+  std::cout <<"FFuQtListView::permSelectListItem(): "<< item->getItemText(0)
+	    <<" "<< std::boolalpha << select <<" "<< std::boolalpha
+	    << qitem->isSelected() << std::endl;
   this->blockLibSignals(wasblocked);
 }
 //----------------------------------------------------------------------------

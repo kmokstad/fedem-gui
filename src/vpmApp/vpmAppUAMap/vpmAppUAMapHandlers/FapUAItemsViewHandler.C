@@ -8,6 +8,7 @@
 #include "vpmApp/vpmAppUAMap/vpmAppUAMapHandlers/FapUAItemsViewHandler.H"
 #include "FFuLib/FFuBase/FFuUAItemsViewHandler.H"
 #include "FFuLib/FFuBase/FFuComponentBase.H"
+#include "FFuLib/FFuListView.H"
 #include "FFaLib/FFaDefinitions/FFaViewItem.H"
 #include <iostream>
 
@@ -21,6 +22,7 @@ FapUAItemsViewHandler::FapUAItemsViewHandler(FFuUAItemsViewHandler* uic)
   this->updateOnChangesWhenInMem = false;
   this->hasApplIndependentSelection = false;
   this->ensureItemVisibleOnPermSelection = false;
+  this->skipSelectionUpdate = false;
 
   // Call-backs from UI
   this->ui->setSetUpdateOnChangesWhenInMemCB(FFaDynCB1M(FapUAItemsViewHandler,this,
@@ -116,7 +118,7 @@ std::vector<int> FapUAItemsViewHandler::convertItems(const std::vector<FFaViewIt
 
 void FapUAItemsViewHandler::permTotSelectItems(std::vector<int>& totalSelection)
 {
-  if (!hasApplIndependentSelection)
+  if (!hasApplIndependentSelection && !FFuListView::skipSelectionUpdate)
     FapEventManager::permTotalSelect(this->convertItems(totalSelection));
 
   permTotUISelectionChangedCB.invoke(this);
