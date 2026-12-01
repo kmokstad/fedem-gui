@@ -9,6 +9,7 @@
 #include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
 #include "FFuLib/FFuListViewItem.H"
 #include "FFuLib/FFuPopUpMenu.H"
+#include <iostream>
 
 
 bool FuiItemsListView::mouseSelected = false;
@@ -199,6 +200,10 @@ std::vector<int> FuiItemsListView::getSelectedItems()
 
   std::vector<int> ids;
   ids.reserve(items.size());
+
+  for (FFuListViewItem* item : items)
+    std::cout <<"FuiItemsListView::getSelectedItems(): "
+              << item->getItemText(0) << std::endl;
 
   for (FFuListViewItem* item : items)
     ids.push_back(item->getItemId());

@@ -7,7 +7,7 @@
 
 #include <algorithm>
 #include <list>
-
+#define FAP_DEBUG 5
 #include "vpmApp/FapEventManager.H"
 #include "vpmApp/vpmAppUAMap/vpmAppUAMapHandlers/FapUACommandHandler.H"
 #include "vpmDB/FmIsRenderedBase.H"

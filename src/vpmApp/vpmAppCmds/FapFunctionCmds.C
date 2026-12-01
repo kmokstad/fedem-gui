@@ -264,6 +264,8 @@ void FapFunctionCmds::createGeneralFunction()
   std::cout <<"FapFunctionCmds::createGeneralFunction()"<< std::endl;
 #endif
 
+  FapEventManager::permUnselectAll();
+
   FmEngine* e = new FmEngine();
   e->setParentAssembly(FapDBCreateCmds::getSelectedAssembly());
   e->connect();

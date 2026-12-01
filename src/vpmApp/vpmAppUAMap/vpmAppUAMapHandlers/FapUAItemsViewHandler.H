@@ -36,6 +36,7 @@ public:
 
   // Functionality
   void setEnsureItemVisibleOnPermSelection(bool v) { ensureItemVisibleOnPermSelection = v; }
+  void setSkipSelectionUpdate(bool skip){ skipSelectionUpdate = skip; }
 
   virtual void updateSession() {}
   virtual void clearSession();
@@ -103,6 +104,7 @@ protected:
   bool updateOnChangesWhenInMem;
   bool hasApplIndependentSelection;
   bool ensureItemVisibleOnPermSelection;
+  bool skipSelectionUpdate;
 
 private:
   FFuUAItemsViewHandler* ui;
