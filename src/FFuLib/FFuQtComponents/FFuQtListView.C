@@ -250,6 +250,9 @@ FFuListViewItem* FFuQtListView::createListItem(const char* label,
                                                FFuListViewItem* parent,
                                                FFuListViewItem* after)
 {
+  bool wasblocked = this->areLibSignalsBlocked();
+  if (!wasblocked) this->blockLibSignals(true);
+
   FFuQtListViewItem* lvi;
   if (!parent)
     lvi = new FFuQtListViewItem(this,
@@ -258,6 +261,10 @@ FFuListViewItem* FFuQtListView::createListItem(const char* label,
     lvi = new FFuQtListViewItem(static_cast<FFuQtListViewItem*>(parent),
                                 static_cast<FFuQtListViewItem*>(after), label);
 
+  if (!wasblocked) this->blockLibSignals(false);
+
+  this->setCurrentItem(lvi);
+  this->setFocus();
   this->lviMap[lvi->getItemId()] = lvi;
   return lvi;
 }

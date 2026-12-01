@@ -190,6 +190,9 @@ protected:
   FFaDynCB1<int>              headerClickedCB;
 
   FFaDynCB2<const FFuListViewItems&,FFuaCmdItem*> menuItemSelectedCB;
+
+public:
+  static bool skipSelectionUpdate;
 };
 
 #endif

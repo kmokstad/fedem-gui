@@ -9,6 +9,9 @@
 #include "FFuLib/FFuListViewItem.H"
 #include "FFuLib/FFuPopUpMenu.H"
 #include "FFuLib/FFuAuxClasses/FFuaIdentifiers.H"
+#include <iostream>
+
+bool FFuListView::skipSelectionUpdate = false;
 
 //----------------------------------------------------------------------------
 
@@ -36,7 +39,10 @@ void FFuListView::permTotSelectListItems(const FFuListViewItems& totalSel, bool 
       this->permSelectedDuringTmpSelection = totalSel;
 
     for (FFuListViewItem* item : totalSel)
+    {
+      std::cout <<"FFuListView::permTotSelectListItems(): "<< item->getItemText(0) << std::endl;
       this->permSelectListItem(item,true,notify);
+    }
   }
 }
 //----------------------------------------------------------------------------
@@ -220,10 +226,15 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
 
   // Build menu
   this->rightMousePressed(rMBItem);
-  if (!popUpMenu->isMenuEmpty())
-    if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos();
-        id && !menuItemSelectedCB.empty())
-      this->onMenuItemSelected(this->arePresent(realSelected),id);
+  if (popUpMenu->isMenuEmpty())
+    return;
+
+  this->clearListSelection(false);
+  skipSelectionUpdate = true;
+  FFuaCmdItem* id = popUpMenu->executeAtCursorPos();
+  skipSelectionUpdate = false;
+  if (id && !menuItemSelectedCB.empty())
+    this->onMenuItemSelected(this->arePresent(realSelected),id);
 }
 //----------------------------------------------------------------------------
 

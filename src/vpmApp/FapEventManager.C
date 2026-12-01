@@ -268,6 +268,11 @@ void FapEventManager::permTotalSelect(const FFaViewItems& total)
   if (!added.empty()) printSelection(added,'+');
 #endif
 
+  if (FmModelMemberBase* m = removed.empty() ? nullptr : dynamic_cast<FmModelMemberBase*>(removed.front()); m)
+    std::cout <<"FapEventManager::permTotalSelect(-): "<< m->getIdString() << std::endl;
+  if (FmModelMemberBase* m = added.empty() ? nullptr : dynamic_cast<FmModelMemberBase*>(added.front()); m)
+    std::cout <<"FapEventManager::permTotalSelect(+): "<< m->getIdString() << std::endl;
+
   if (!removed.empty() || !added.empty())
     sendPermSelectionChanged(permSelectedItems->back(),added,removed);
 }
