@@ -33,9 +33,15 @@ void FFuListView::permTotSelectListItems(const FFuListViewItems& totalSel,
     if (this->tmpSelected)
       this->permSelectedDuringTmpSelection = totalSel;
 
+#ifdef FFU_DEBUG
+    std::cout <<"FFuListView::permTotSelectListItems():";
+    for (FFuListViewItem* itm : totalSel) std::cout <<" "<< itm->getItemText(0);
+    std::cout << std::endl;
+#endif
     for (FFuListViewItem* item : totalSel)
       this->permSelectListItem(item,true,notify);
   }
+  this->getSelectedListItems();
 }
 //----------------------------------------------------------------------------
 

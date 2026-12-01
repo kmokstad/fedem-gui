@@ -13,6 +13,8 @@
 #include "FFuLib/FFuQtComponents/FFuQtListViewItem.H"
 #include "FFuLib/FFuQtComponents/FFuQtPopUpMenu.H"
 #include "FFuLib/FFuQtComponents/FFuQtListView.H"
+#include <iostream>
+
 
 //----------------------------------------------------------------------------
 
@@ -158,7 +160,9 @@ void FFuQtListView::permSelectListItem(FFuListViewItem* item,
   if (!notify)
     this->blockLibSignals(true);
   qitem->setSelected(select);
-
+  std::cout <<"FFuQtListView::permSelectListItem(): "<< item->getItemText(0)
+	    <<" "<< std::boolalpha << select <<" "<< std::boolalpha
+	    << qitem->isSelected() << std::endl;
   this->blockLibSignals(wasblocked);
 }
 //----------------------------------------------------------------------------
@@ -389,9 +393,14 @@ void FFuQtListView::setFonts (FFuaFontSet aFontSet)
 
 void FFuQtListView::mousePressEvent(QMouseEvent* e)
 {
+  std::cout <<"FFuQtListView::mousePressEvent("<< e->pos().x() <<","<< e->pos().y() <<"): "<< e->button();
+  if (QTreeWidgetItem* qitem = this->itemAt(e->pos()); qitem)
+    std::cout <<" "<< qitem->text(0).toStdString();
+
   FFuListViewItem* item = dynamic_cast<FFuQtListViewItem*>(this->itemAt(e->pos()));
   if (e->button() & Qt::LeftButton)
   {
+    std::cout <<" [left] "<< std::endl;
     if (item && item->isItemToggleAble()) // Manual toggling
     {
       int levels = item->getDepth() + (this->rootIsDecorated() ? 1 : 0);
@@ -407,9 +416,12 @@ void FFuQtListView::mousePressEvent(QMouseEvent* e)
   }
   else if (e->button() & Qt::RightButton)
   {
+    std::cout <<" [right] "<< std::endl;
     rMouseBPressedCB.invoke(item);
     this->executePopUp(item);
   }
+  else
+    std::cout <<" [none]"<< std::endl;
 
   this->QTreeWidget::mousePressEvent(e);
 }
