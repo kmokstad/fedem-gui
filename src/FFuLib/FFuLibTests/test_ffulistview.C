@@ -1,6 +1,7 @@
 #include <QApplication>
 #include <QMainWindow>
 #include <QVBoxLayout>
+#include <QTimer>
 #include <iostream>
 
 #include "FFuLib/FFuQtComponents/FFuQtListView.H"
@@ -11,8 +12,36 @@
 class MainWindow;
 
 
+static QTreeWidgetItem* fstItem = nullptr;
 static QTreeWidgetItem* ourItem = nullptr;
 static MainWindow*    ourWindow = nullptr;
+
+
+class MyListView : public FFuQtListView
+{
+public:
+  MyListView(QWidget* parent) : FFuQtListView(parent)
+  {
+    this->setHeaderLabel("My List");
+  }
+
+protected:
+  void rightMousePressed(FFuListViewItem* item) override
+  {
+    FFuPopUpMenu* menu = this->getPopUpMenu();
+
+    menu->deleteItems();
+    menu->insertCmdItem(FFuaCmdItem::getCmdItem("add_item"));
+    if ((ourItem = dynamic_cast<QTreeWidgetItem*>(item)))
+    {
+      menu->insertCmdItem(FFuaCmdItem::getCmdItem("add_child"));
+      menu->insertCmdItem(FFuaCmdItem::getCmdItem("add_child1"));
+      menu->insertCmdItem(NULL);
+      menu->insertCmdItem(FFuaCmdItem::getCmdItem("delete_item"));
+      std::cout <<"Selected "<< item->getItemText(0) << std::endl;
+    }
+  }
+};
 
 
 class MainWindow : public QMainWindow
@@ -29,8 +58,7 @@ public:
     QWidget* central = new QWidget(this);
     QVBoxLayout* layout = new QVBoxLayout(central);
 
-    tree = new FFuQtListView(central);
-    tree->setHeaderLabel("My List");
+    tree = new MyListView(central);
     layout->addWidget(tree);
 
     this->setCentralWidget(central);
@@ -38,34 +66,12 @@ public:
     // Add initial items
     FFuQtListViewItem* item1 = new FFuQtListViewItem(tree,nullptr,"First item");
     FFuQtListViewItem* item2 = new FFuQtListViewItem(tree,item1,"Second item");
-
-    // Enable context menu
-    tree->setContextMenuPolicy(Qt::CustomContextMenu);
-
-    QObject::connect(tree, &QTreeWidget::customContextMenuRequested,
-                     this, &MainWindow::showContextMenu);
+    FFuQtListViewItem* item3 = new FFuQtListViewItem(tree,item2,"Third item");
+    fstItem = item1;
 
     this->show();
   }
 
-private slots:
-  void showContextMenu(const QPoint& pos)
-  {
-    FFuPopUpMenu* menu = tree->getPopUpMenu();
-
-    menu->deleteItems();
-    menu->insertCmdItem(FFuaCmdItem::getCmdItem("add_item"));
-    if ((ourItem = tree->itemAt(pos)))
-    {
-      menu->insertCmdItem(FFuaCmdItem::getCmdItem("add_child"));
-      menu->insertCmdItem(NULL);
-      menu->insertCmdItem(FFuaCmdItem::getCmdItem("delete_item"));
-      std::cout <<"Selected "<< ourItem->text(0).toStdString() << std::endl;
-    }
-    menu->executeAtCursorPos();
-  }
-
-public:
   void addItem(QTreeWidgetItem* parentItem, bool child = false)
   {
     static int count = 0;
@@ -84,11 +90,14 @@ public:
     if (parent) std::cout <<" as child of "<< parent->getItemText(0);
     if (after) std::cout <<" after "<< after->getItemText(0);
     std::cout << std::endl;
-    FFuListViewItem* newItem = tree->createListItem(label.c_str(),parent,after);
+    FFuListViewItem* ffuItem = tree->createListItem(label.c_str(),parent,after);
+    QTreeWidgetItem* newItem = dynamic_cast<FFuQtListViewItem*>(ffuItem);
 
-    // Select the newly created item
-    tree->setCurrentItem(dynamic_cast<FFuQtListViewItem*>(newItem));
-    tree->setFocus();
+    QTimer::singleShot(0, tree, [this,newItem]() {
+                         tree->clearSelection();
+                         newItem->setSelected(true);
+                         tree->setCurrentItem(newItem);
+                       });
   }
 
   void deleteItem(QTreeWidgetItem* item)
@@ -118,6 +127,10 @@ int main (int argc, char** argv)
   cmdItem = new FFuaCmdItem("add_child");
   cmdItem->setText("Add child item");
   cmdItem->setActivatedCB(FFaDynCB0S([](){ourWindow->addItem(ourItem,true);}));
+
+  cmdItem = new FFuaCmdItem("add_child1");
+  cmdItem->setText("Add child of first item");
+  cmdItem->setActivatedCB(FFaDynCB0S([](){ourWindow->addItem(fstItem,true);}));
 
   cmdItem = new FFuaCmdItem("delete_item");
   cmdItem->setText("Delete item");
