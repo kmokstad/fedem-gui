@@ -10,7 +10,9 @@
 #include "FFuLib/FFuPopUpMenu.H"
 #include "FFuLib/FFuAuxClasses/FFuaIdentifiers.H"
 #include "FFuLib/FFuAuxClasses/FFuaCmdItem.H"
+#ifdef FFU_DEBUG
 #include <iostream>
+#endif
 
 bool FFuListView::skipSelectionUpdate = false;
 
@@ -33,11 +35,13 @@ void FFuListView::permTotSelectListItems(const FFuListViewItems& totalSel,
     if (this->tmpSelected)
       this->permSelectedDuringTmpSelection = totalSel;
 
+#ifdef FFU_DEBUG
+    std::cout <<"FFuListView::permTotSelectListItems():";
+    for (FFuListViewItem* itm : totalSel) std::cout <<" "<< itm->getItemText(0);
+    std::cout << std::endl;
+#endif
     for (FFuListViewItem* item : totalSel)
-    {
-      std::cout <<"FFuListView::permTotSelectListItems(): "<< item->getItemText(0) << std::endl;
       this->permSelectListItem(item,true,notify);
-    }
   }
   this->getSelectedListItems();
 }
@@ -152,19 +156,6 @@ void FFuListView::onTmpSelectionChanged(FFuListViewItem* listItem)
 }
 //----------------------------------------------------------------------------
 
-void FFuListView::onMenuItemSelected(const FFuListViewItems& listItems,
-				     FFuaCmdItem* menuItem)
-{
-  std::cout <<"FFuListView::onMenuItemSelected():";
-  for (FFuListViewItem* item : listItems)
-    std::cout <<" "<< item->getItemText(0);
-  std::cout << std::endl;
-
-  this->menuItemSelectedEvent(listItems,menuItem);
-  this->menuItemSelectedCB.invoke(listItems,menuItem);
-}
-//----------------------------------------------------------------------------
-
 void FFuListView::onListItemOpened(FFuListViewItem* listItem,bool open)
 {
   this->listItemOpenedEvent(listItem,open);
@@ -181,7 +172,6 @@ void FFuListView::onListItemToggled(FFuListViewItem* listItem,int toggle)
 
 void FFuListView::executePopUp(FFuListViewItem* rMBItem)
 {
-  FFuListViewItems realSelected;
   if (!rMBItem) {
     // nonitem pick gives an empty permsel change from this listview
     this->clearListSelection(false);
@@ -191,29 +181,15 @@ void FFuListView::executePopUp(FFuListViewItem* rMBItem)
     this->tmpSelectListItem(rMBItem,false);
     return;
   }
-  else
-  {
-    realSelected = this->getSelectedListItems();
-    std::cout <<"FFuListView::executePopUp("<< rMBItem->getItemText(0) <<"):";
-    for (FFuListViewItem* item : realSelected)
-      std::cout <<" "<< item->getItemText(0);
-    std::cout << std::endl;
-  }
 
   // Build menu
   this->rightMousePressed(rMBItem);
-  if (popUpMenu->isMenuEmpty())
-    return;
-
-  this->clearListSelection(false);
-  skipSelectionUpdate = true;
-  FFuaCmdItem* id = popUpMenu->executeAtCursorPos();
-  if (id)
+#ifdef FFU_DEBUG
+  if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos(true); id)
     std::cout <<"FFuListView::executePopUp(): "<< id->getText() << std::endl;
-
-  skipSelectionUpdate = false;
-  if (id && !menuItemSelectedCB.empty())
-    this->onMenuItemSelected(realSelected,id);
+#else
+  popUpMenu->executeAtCursorPos(false);
+#endif
 }
 //----------------------------------------------------------------------------
 
@@ -226,16 +202,16 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
 
   this->onTmpSelectionChanged(item);
   this->permTotSelectListItems({item});
-  //TODO mark realSelected in the viewport
-
   this->tmpSelected = item;
 
-  // Build menu :  
+  // Build menu
   this->rightMousePressed(item);
-
-  FFuaCmdItem* id = NULL;
-  if (!this->popUpMenu->isMenuEmpty())
-    id = this->popUpMenu->executeAtCursorPos();// may give a realselected change
+#ifdef FFU_DEBUG
+  if (FFuaCmdItem* id = popUpMenu->executeAtCursorPos(true); id)
+    std::cout <<"FFuListView::executePopUp(tmp): "<< id->getText() << std::endl;
+#else
+  popUpMenu->executeAtCursorPos(false);
+#endif
   
   this->tmpSelected = NULL;
   this->onTmpSelectionChanged(NULL);
@@ -246,7 +222,5 @@ void FFuListView::tmpSelectListItem(FFuListViewItem* item, bool)
   }
   else
     this->permTotSelectListItems(realSelected);
-  if (id && !this->menuItemSelectedCB.empty())
-    this->onMenuItemSelected({item},id);
 }
 //----------------------------------------------------------------------------
