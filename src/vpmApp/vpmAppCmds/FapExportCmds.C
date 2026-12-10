@@ -1492,7 +1492,7 @@ namespace
       return false;
 
     // Remove the path making all file names relative to folderPath
-    size_t npath = folderPath.size();
+    const size_t npath = folderPath.size();
     for (std::string& fName : fileNames)
       fName.erase(0,npath+1);
 
@@ -1524,6 +1524,7 @@ namespace
     if (ok && eraseIt)
       FmFileSys::removeDir(folderPath);
     free(oldwd);
+
     FFaMsg::popStatus();
     return ok;
   }
@@ -1540,7 +1541,7 @@ namespace
 
     std::string appPath = FFaFilePath::getBaseName(fileName);
     FmMechanism* myMech = FmDB::getMechanismObject();
-    FFaFilePath::makeItAbsolute(appPath, myMech->getAbsModelFilePath());
+    FFaFilePath::makeItAbsolute(appPath,myMech->getAbsModelFilePath());
     if (FmFileSys::verifyDirectory(FFaFilePath::checkName(appPath),false))
     {
       // Directory exists, make sure it is empty
@@ -1868,6 +1869,7 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
     "libfedem_solver_ctrl.so",
     NULL };
 
+#if defined(win32) || defined(win64)
   static const char* solver_dll[] = {
     "fedem_solver_core.dll",
     "fedem_solver_ctrl.dll",
@@ -1884,6 +1886,7 @@ void FapExportCmds::exportFMUApp(FmModelExpOptions* options)
     "mkl_vml_avx512.2.dll",
     "svml_dispmd.dll",
     NULL };
+#endif
 
   std::string appPath = get_app_path(options->fmuFilename.getValue(), "exportFMUApp");
   if (appPath.empty()) return; // Invalid path
